@@ -1,0 +1,43 @@
+# ========================
+# Dependencies
+# ========================
+# Ignore Composer packages (these should be installed via composer install, not pushed)
+/vendor/
+composer.phar
+
+# ========================
+# Secrets & Configuration
+# ========================
+# Keep your API keys and database credentials safe!
+.env
+config.php
+credentials.php
+
+# ========================
+# IDEs and Editors
+# ========================
+# Ignores VS Code workspace settings (visible in your screenshot)
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# ========================
+# OS Generated Files
+# ========================
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# ========================
+# Logs and Databases
+# ========================
+*.log
+*.sql
+*.sqlite

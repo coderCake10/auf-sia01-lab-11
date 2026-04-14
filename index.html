@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Movies Web Search</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/instantsearch.css@8.1.0/themes/satellite-min.css">
+    <style>
+        body { font-family: system-ui, -apple-system, sans-serif; padding: 20px; background: #f4f4f9; }
+        .container { display: flex; gap: 30px; max-width: 1200px; margin: 0 auto; }
+        .sidebar { width: 250px; flex-shrink: 0; }
+        .main-content { flex-grow: 1; }
+        
+        .movie-card { display: flex; gap: 20px; background: white; padding: 15px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); margin-bottom: 15px; }
+        .movie-card img { width: 120px; height: 180px; object-fit: cover; border-radius: 4px; }
+        .movie-info h2 { margin: 0 0 10px 0; font-size: 1.5rem; }
+        .meta { color: #666; font-size: 0.9rem; margin-bottom: 10px; }
+        .overview { font-size: 0.95rem; line-height: 1.5; }
+        .rating { font-weight: bold; color: #d97706; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="sidebar">
+            <h3>Filter by Genre</h3>
+            <div id="genre-list"></div>
+            
+            <h3 style="margin-top: 30px;">Filter by Year</h3>
+            <div id="year-list"></div>
+        </div>
+
+        <div class="main-content">
+            <div id="searchbox"></div>
+            <div id="hits" style="margin-top: 20px;"></div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/algoliasearch@4.20.0/dist/algoliasearch-lite.umd.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/instantsearch.js@4.57.0/dist/instantsearch.production.min.js"></script>
+
+    <script>
+        const searchClient = algoliasearch('GS89XFNEP6', '2cb99b23803b2bc7cf4354e4cf87ab70');
+
+        const search = instantsearch({
+            indexName: 'Index',
+            searchClient,
+        });
+
+        search.addWidgets([
+            instantsearch.widgets.searchBox({
+                container: '#searchbox',
+                placeholder: 'Search for movies, actors, or genres...',
+            }),
+
+            instantsearch.widgets.hits({
+                container: '#hits',
+                templates: {
+                    item(hit, { html, components }) {
+                        return html`
+                            <div class="movie-card">
+                                <img src="${hit.poster_url}" alt="${hit.title} poster" onerror="this.src='https://via.placeholder.com/120x180?text=No+Poster'">
+                                <div class="movie-info">
+                                    <h2>${components.Highlight({ hit, attribute: 'title' })}</h2>
+                                    <div class="meta">
+                                        <strong>Genre:</strong> ${hit.genre} | 
+                                        <strong>Released:</strong> ${hit.release_date} | 
+                                        <span class="rating">⭐ ${hit.vote_average}/10</span>
+                                    </div>
+                                    <p class="overview">${hit.overview}</p>
+                                </div>
+                            </div>
+                        `;
+                    },
+                },
+            }),
+
+            instantsearch.widgets.refinementList({
+                container: '#genre-list',
+                attribute: 'genre',
+            }),
+            instantsearch.widgets.refinementList({
+                container: '#year-list',
+                attribute: 'release_year',
+                limit: 10,
+                sortBy: ['name:desc']
+            })
+        ]);
+
+        search.start();
+    </script>
+</body>
+</html>
